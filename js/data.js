@@ -13,10 +13,10 @@
 // and Villanova have no varsity women's water polo in real life (the owner's
 // list): new programs, low.
 
-import { DEFAULT_LOGOS } from './logo-import.js?v=20261214164815';
-import { foundingChanges, playsHere } from './founding.js?v=20261214164815';
+import { DEFAULT_LOGOS } from './logo-import.js?v=20261214165544';
+import { foundingChanges, playsHere } from './founding.js?v=20261214165544';
 // For the tests: the same module instance the app uses.
-export { setFounding } from './founding.js?v=20261214164815';
+export { setFounding } from './founding.js?v=20261214165544';
 
 export const START_YEAR = 2030;
 
