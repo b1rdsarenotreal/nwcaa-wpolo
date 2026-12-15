@@ -1277,3 +1277,39 @@ h2, h3 { font-weight: 800; letter-spacing: .02em; }
 .btn { border-radius: 999px; }
 .btn.primary { background: var(--board); border-color: var(--board); }
 .season-picker select { background: rgba(255,255,255,.1); }
+
+/* Scoreboard cards, design D (the owner's pick, Dec. 2026): the conference's
+   color fills the top strip of a conference match; square logos; the record
+   under each name; each period's score with its winner darker; the final kept
+   modest (the owner: the score line shouldn't outsize the rest). */
+.games { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.game.sc { border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+.game.sc:hover { box-shadow: 0 2px 4px rgba(36,16,61,.08), 0 10px 24px rgba(36,16,61,.1); }
+.sc-top { gap: 10px; min-height: 38px; padding: 8px 14px; border-bottom: 0; background: var(--chip); color: var(--muted); font: 700 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.game.sc.conf-game .sc-top { background: var(--cc); color: #fff; }
+.sc-conf .conf-logo, .sc-conf .conf-badge { border-radius: 6px; }
+.game.sc.conf-game .sc-conf { background: #fff; border-radius: 7px; padding: 2px; }
+.sc-tag { margin-left: 0; flex: 1; letter-spacing: .08em; }
+.sc-status { flex: none; margin-left: auto; letter-spacing: .06em; }
+.sc-body { padding: 12px 14px 8px; gap: 10px; }
+.sc-row { grid-template-columns: 40px minmax(0, 1fr) repeat(var(--n), var(--qw, 24px)) var(--sw, 28px); gap: 8px; }
+.sc-row.loss { opacity: .55; }
+.sc-logo { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; }
+.sc-logo .tbadge { border-radius: 8px; }
+.sc-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-name { font: 700 16px var(--body); align-items: baseline; }
+.sc-rk { color: var(--accent); font: 700 14px var(--mono); }
+.sc-rec { font: 500 13px var(--body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-q { font: 500 15px var(--mono); color: var(--muted); }
+.sc-q.won { font-weight: 700; color: var(--ink); }
+.sc-score { font: 800 20px/1 var(--display); }
+.sc-foot { border-top: 1px solid var(--chip); padding: 9px 14px; }
+.sc-where { flex: 1; }
+.sc-foot .ga-fav { margin-left: 0; font: 700 14px var(--mono); color: var(--ink); }
+.sc-link, .sc-sim { flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font: 700 13px var(--body); }
+.sc-link { margin-left: 0; background: var(--chip); color: var(--ink); }
+.btn.sm.sc-sim { background: var(--board); color: #fff; border-color: var(--board); }
+@media (max-width: 420px) { .sc-row { grid-template-columns: 34px minmax(0, 1fr) repeat(var(--n), var(--qw-s, 20px)) var(--sw-s, 24px); gap: 5px; } .sc-logo { width: 34px; height: 34px; } .sc-q { font-size: 13px; } .sc-score { font-size: 18px; } }
+/* Shootout goals beside the final. */
+.sc-row.pk { --sw: 52px; --sw-s: 46px; }
+.sc-score .ga-pk { font: 600 12px var(--mono); color: var(--muted); }
