@@ -1,22 +1,22 @@
 // League pages: teams, team profiles, conferences, history, settings.
 
-import { readAauLogos, applyAauLogos, DEFAULT_LOGOS } from './logo-import.js?v=20261214165544';
-import { NWCAA_SCHOOLS, NWCAA_CONFERENCES, NWCAA_PROGRAMS } from './nwcaa-schools.js?v=20261214165544';
-import { realignmentFor, applyRealignment, skipRealignment, JOIN_RATING, onRealignmentLoaded } from './realign.js?v=20261214165544';
-import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, flushSave, cache, team, teamInfo, logoImg, teamOptions, teamHref, confLogo, confHref, confInfo, confColor, imageFileToDataUrl, readableOn, openGame, resultText, periodNote, seasonLabel, seasonSpan } from './ui.js?v=20261214165544';
-import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, confStandings, regSeasonChamp, regSeasonChamps, isIndependent } from './standings.js?v=20261214165544';
-import { ovr } from './sim.js?v=20261214165544';
-import { latestPoll, pollRankMap, pollSizeOf, POLL_SIZES, DEFAULT_POLL_SIZE } from './polls.js?v=20261214165544';
-import { addTeam, removeTeam, renameTeam, addConference, renameConference, deleteConference, rebuildSchedule, startNextSeason, weekName, newLeague, beginOffseason, draftRemoveTeam, draftRestoreTeam, draftWarnings, coachName, coachSchool, hireCoach, newCoach, availableCoaches, backfillHitsErrors, placeRemaining, clearPoints, pointsLeft, migrateLeague, applyAlignment, canApplyAlignment, syncCoachBonus, devTotal, coachResumes, coachPrestige, prestigeLabel, coachBonus, programPrestiges, programLabel, fitLabel, defaultSettings, prestigeOf, syncRecruiting, coachShortlist, hireUnnamed } from './league.js?v=20261214165544';
-import { starsLabel, describeUnit, POS, RATING_LABEL } from './recruiting.js?v=20261214165544';
-import { hotSeat, HEAT } from './hotseat.js?v=20261214165544';
-import { setRating } from './ratings.js?v=20261214165544';
-import { confFormatName, aqConferences, aqMinOf, postseasonFinish, postseasonDetail, postseasonRecord, wsTeams, postWeeks, regWeeksOf, ncaaConfig, ncaaProblems, fieldSize, hasSupers, formatSummary, proposeField, DEFAULT_NCAA, mcwsVenue, allEvents, gameVenue } from './postseason.js?v=20261214165544';
-import { DEFAULT_TOURNEY_WEEKS, DEFAULT_REG_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, confTarget } from './schedule.js?v=20261214165544';
-import { exportLeague, clearLeague } from './store.js?v=20261214165544';
-import { conferencesFor, sideOf } from './data.js?v=20261214165544';
-import { clamp, fmtPct } from './util.js?v=20261214165544';
-import { recordBook, teamPollHistory, headToHead } from './records.js?v=20261214165544';
+import { readAauLogos, applyAauLogos, DEFAULT_LOGOS } from './logo-import.js?v=20261214173517';
+import { NWCAA_SCHOOLS, NWCAA_CONFERENCES, NWCAA_PROGRAMS } from './nwcaa-schools.js?v=20261214173517';
+import { realignmentFor, applyRealignment, skipRealignment, JOIN_RATING, onRealignmentLoaded } from './realign.js?v=20261214173517';
+import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, flushSave, cache, team, teamInfo, logoImg, teamOptions, teamHref, confLogo, confHref, confInfo, confColor, imageFileToDataUrl, readableOn, openGame, resultText, periodNote, seasonLabel, seasonSpan } from './ui.js?v=20261214173517';
+import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, confStandings, regSeasonChamp, regSeasonChamps, isIndependent } from './standings.js?v=20261214173517';
+import { ovr } from './sim.js?v=20261214173517';
+import { latestPoll, pollRankMap, pollSizeOf, POLL_SIZES, DEFAULT_POLL_SIZE } from './polls.js?v=20261214173517';
+import { addTeam, removeTeam, renameTeam, addConference, renameConference, deleteConference, rebuildSchedule, startNextSeason, weekName, newLeague, beginOffseason, draftRemoveTeam, draftRestoreTeam, draftWarnings, coachName, coachSchool, hireCoach, newCoach, availableCoaches, backfillHitsErrors, placeRemaining, clearPoints, pointsLeft, migrateLeague, applyAlignment, canApplyAlignment, syncCoachBonus, devTotal, coachResumes, coachPrestige, prestigeLabel, coachBonus, programPrestiges, programLabel, fitLabel, defaultSettings, prestigeOf, syncRecruiting, coachShortlist, hireUnnamed } from './league.js?v=20261214173517';
+import { starsLabel, describeUnit, POS, RATING_LABEL } from './recruiting.js?v=20261214173517';
+import { hotSeat, HEAT } from './hotseat.js?v=20261214173517';
+import { setRating } from './ratings.js?v=20261214173517';
+import { confFormatName, aqConferences, aqMinOf, postseasonFinish, postseasonDetail, postseasonRecord, wsTeams, postWeeks, regWeeksOf, ncaaConfig, ncaaProblems, fieldSize, hasSupers, formatSummary, proposeField, DEFAULT_NCAA, mcwsVenue, allEvents, gameVenue } from './postseason.js?v=20261214173517';
+import { DEFAULT_TOURNEY_WEEKS, DEFAULT_TOURNEY_WEEKENDS, DEFAULT_REG_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, confTarget } from './schedule.js?v=20261214173517';
+import { exportLeague, clearLeague } from './store.js?v=20261214173517';
+import { conferencesFor, sideOf } from './data.js?v=20261214173517';
+import { clamp, fmtPct } from './util.js?v=20261214173517';
+import { recordBook, teamPollHistory, headToHead } from './records.js?v=20261214173517';
 
 const ui = { confFilter: '', ncaaDraft: null, teamSort: { k: 'ovr', dir: -1 }, coachSort: { k: 'now', dir: -1 }, teamTab: 'season', histTab: 'champions', recYear: null, h2hSort: { k: 'g', dir: -1 }, h2hFilter: 'all', memberSort: { k: 'titles', dir: -1 } };
 
@@ -1193,6 +1193,8 @@ export function renderSettings() {
         <label class="field">Regular-season weeks <input type="number" id="s-weeks" min="8" max="16" value="${cs.regWeeks ?? DEFAULT_REG_WEEKS}"></label>
         <label class="field">Most conference matches per team <input type="number" id="s-cm" min="2" max="24" value="${cs.confMatches ?? DEFAULT_CONF_MATCHES}"></label>
         <label class="field">Most regular-season matches per team <input type="number" id="s-max" min="12" max="30" value="${cs.maxMatches ?? DEFAULT_MAX_MATCHES}"></label>
+        <label class="field">Three-team tournament weekends <select id="s-tw">${[0, 1, 2, 3].map(k => `<option value="${k}" ${(cs.tourneyWeekends ?? DEFAULT_TOURNEY_WEEKENDS) === k ? 'selected' : ''}>${k ? `${k} before conference play` : 'None'}</option>`).join('')}</select></label>
+        <p class="small muted">On a tournament weekend every team plays a three-team round robin, Friday to Sunday, at one school's pool, never with a conference rival.</p>
         <p class="small">About <b>${gamesEstimate(cs, cur)}</b> matches per team.</p>
         <p class="small muted">Used for every new schedule: the next season, or "Rebuild schedule" before any matches are played. ${seasonLabel(cur.year)} runs ${regWeeksOf(cur)} weeks. Teams play two matches a week, Friday and Sunday. Conference play is a single round robin (everyone once; a conference of 6 or fewer plays everyone twice, home and away; at most the number above), one week per two rounds, so bigger conferences start earlier and everyone finishes on the last weekend. Before that, teams play non-conference matches against nearby schools of a similar level from other conferences, up to the season cap. A team with a conference bye plays just its one match that week.</p>
       </div>
@@ -1220,6 +1222,7 @@ export function renderSettings() {
   $('#s-poll').onchange = e => { cs.pollSize = +e.target.value; changed({ progress: false }); toast(`Polls from now on will be a Top ${cs.pollSize}.`); };
   $('#s-weeks').onchange = e => { cs.regWeeks = Math.max(8, Math.min(16, Math.round(Number(e.target.value) || DEFAULT_REG_WEEKS))); changed({ progress: false }); toast(`New schedules will run ${cs.regWeeks} weeks.`); };
   $('#s-cm').onchange = e => { cs.confMatches = Math.max(2, Math.min(24, Math.round(+e.target.value || DEFAULT_CONF_MATCHES))); changed({ progress: false }); };
+  $('#s-tw').onchange = e => { cs.tourneyWeekends = Math.max(0, Math.min(3, Math.round(+e.target.value))); changed({ progress: false }); };
   $('#s-max').onchange = e => { cs.maxMatches = Math.max(12, Math.min(30, Math.round(+e.target.value || DEFAULT_MAX_MATCHES))); changed({ progress: false }); };
   if ($('#n-home')) $('#n-home').onchange = e => { const d = draft(); d.homeSites = e.target.value !== '0'; d.homeWeeks = e.target.value === '2' ? 2 : 1; renderSettings(); };
   const draft = () => (ui.ncaaDraft ||= { ...nc });

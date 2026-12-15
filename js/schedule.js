@@ -9,7 +9,11 @@
 //   the last weekend. Every member plays the same number of conference
 //   matches, with an even home/away split (a fail-safe in the schedule
 //   builder).
-// - Until its conference season starts, a team plays two non-conference
+// - Tournament weekends (the owner's ask, Dec. 2026): on `tourneyWeekends`
+//   (2) weekends before conference play, every team plays a three-team round
+//   robin, Friday to Sunday, at one school's pool, never with a conference
+//   rival (a team that can't be placed plays two matches outside them).
+// - Otherwise, until its conference season starts, a team plays two non-conference
 //   matches a week against teams from other conferences, leaning toward
 //   schools near home and avoiding repeat opponents, up to the season cap
 //   (`maxMatches`, 18).
@@ -20,14 +24,15 @@
 // When `prev` (last season) is given, conference opponents who met last year
 // swap home and away.
 
-import { isIndependent } from './standings.js?v=20261214165544';
-import { cityPoint, miles } from './geo.js?v=20261214165544';
-import { rng, shuffle, hashStr } from './util.js?v=20261214165544';
-import { spreadConfHomes } from './homeaway.js?v=20261214165544';
-import { keepPartners, partnerRounds } from './partners.js?v=20261214165544';
+import { isIndependent } from './standings.js?v=20261214173517';
+import { cityPoint, miles } from './geo.js?v=20261214173517';
+import { rng, shuffle, hashStr } from './util.js?v=20261214173517';
+import { spreadConfHomes } from './homeaway.js?v=20261214173517';
+import { keepPartners, partnerRounds } from './partners.js?v=20261214173517';
 
 export const DEFAULT_REG_WEEKS = 10;
-export const DEFAULT_TOURNEY_WEEKS = 0; // kept for older code paths: no invitationals
+export const DEFAULT_TOURNEY_WEEKS = 0; // kept for older code paths
+export const DEFAULT_TOURNEY_WEEKENDS = 2; // three-team tournament weekends before conference play
 export const MAX_CONF_WEEKS = 11;
 export const PER_WEEK = 2; // conference matches a week
 export const DEFAULT_CONF_MATCHES = 10; // most conference matches a team plays
@@ -288,6 +293,7 @@ export function eventSizes(n, events = Math.floor(n / 4)) {
 // set of disjoint pairs, so no team ends up playing twice in a day.
 function shuffleNonConfRounds(games, slotPairs, r) {
   const confWeeks = new Set(Object.keys(slotPairs).map(k => +k.split('|')[0]));
+  for (const g of games) if (g.tourney) confWeeks.add(g.week); // tournament weekends stay as they are
   const rounds = new Map();
   for (const g of games) if (!g.confGame && !g.tourney && !confWeeks.has(g.week)) {
     const k = `${g.week}|${g.day}`;
@@ -375,14 +381,17 @@ function drawSchedule(season, seed, prev) {
   const pts = Object.fromEntries(names.map(n => [n, cityPoint(teams[n].city)]));
   const dist = (a, b) => (pts[a] && pts[b] ? miles(pts[a], pts[b]) : 900);
   let tNo = 1;
+  const threes = (season.settings?.tourneySize ?? 3) === 3;
   const invitationals = (week, free) => {
     // Enough events that no event needs two teams from one conference.
     const confCount = {};
     for (const n of free) if (!isIndependent(teams[n].conference)) confCount[teams[n].conference] = (confCount[teams[n].conference] || 0) + 1;
     // At most five a site (a five-team round robin fills Thursday to Saturday).
     // At most four teams an event: three matches each, one a day.
-    const E = Math.max(1, Math.floor(free.length / 4), Math.ceil(free.length / 4), ...Object.values(confCount));
-    const sizes = eventSizes(free.length, E);
+    // Three-team events (the owner's ask, Dec. 2026): as many as fit; a team
+    // left without a rival-free event plays outside them.
+    const E = threes ? Math.max(1, Math.floor(free.length / 3)) : Math.max(1, Math.floor(free.length / 4), Math.ceil(free.length / 4), ...Object.values(confCount));
+    const sizes = threes ? Array(E).fill(3) : eventSizes(free.length, E);
     if (!sizes.length) return free;
     // Too few teams outside the biggest conference for events of three (a
     // small league, like the men's two conferences of seven): non-conference
@@ -433,11 +442,11 @@ function drawSchedule(season, seed, prev) {
       const name = `${host} ${TOURNEY_NAMES[hashStr(`${season.year}|${host}|${week}`) % TOURNEY_NAMES.length]}`;
       // One match a day, no doubleheaders: some events run Thursday to
       // Saturday, others Friday to Sunday.
-      const days = r() < 0.5 ? ['Thu', 'Fri', 'Sat'] : ['Fri', 'Sat', 'Sun'];
+      const days = threes ? ['Fri', 'Sat', 'Sun'] : r() < 0.5 ? ['Thu', 'Fri', 'Sat'] : ['Fri', 'Sat', 'Sun'];
       const rounds = roundRobin(ev, r);
       rounds.forEach((pairs, k) => {
         const day = days[k], half = 0;
-        for (const [a, b] of pairs) if (!a || !b) { const t = a || b; if (t) byeDay[day].push(t); }
+        if (!threes) for (const [a, b] of pairs) if (!a || !b) { const t = a || b; if (t) byeDay[day].push(t); }
         pairs.filter(([a, b]) => a && b).forEach(([a, b], i) => {
           let home, away;
           if (a === host || b === host) { home = host; away = a === host ? b : a; } else [home, away] = orient(a, b);
@@ -449,7 +458,9 @@ function drawSchedule(season, seed, prev) {
     // A 3-team event has a team sitting out each day; teams sitting out the
     // same day (and any team left over, on Saturday) meet for a third match,
     // so everyone plays about three that weekend, one a day.
-    byeDay.Sat.push(...leftovers);
+    // In three-team weekends a team left out plays two matches outside the
+    // events, Friday and Sunday.
+    if (threes) { byeDay.Fri.push(...leftovers); byeDay.Sun.push(...leftovers); } else byeDay.Sat.push(...leftovers);
     for (const [day, pool] of Object.entries(byeDay)) {
       const { pairs } = crossPairs(pool, teams, met, r);
       for (const [a, b] of pairs) { const [h, aw] = orient(a, b); add(week, h, aw, { day, order: DAY_ORDER[day] + 0.5 }); }
@@ -504,7 +515,16 @@ function drawSchedule(season, seed, prev) {
     return games;
   }
 
+  // Tournament weekends (the owner's ask, Dec. 2026): `tourneyWeekends` (2
+  // by default) of the weeks before any conference play, spread out: every
+  // team plays in a three-team round robin, Friday to Sunday, at one
+  // school's pool, never with a conference rival.
+  const TWK = season.settings?.tourneyWeekends ?? DEFAULT_TOURNEY_WEEKENDS;
+  const confStartAll = Math.min(REG + 1, ...Object.keys(slotPairs).map(k => +k.split('|')[0]));
+  const openW = Array.from({ length: Math.max(0, confStartAll - 1) }, (_, i) => i + 1);
+  const tWeeks = new Set(openW.length <= TWK ? openW : Array.from({ length: TWK }, (_, k) => openW[Math.round((k * (openW.length - 1)) / Math.max(1, TWK - 1))]));
   for (let week = 1; week <= REG; week++) {
+    if (tWeeks.has(week)) { invitationals(week, names.filter(n => room(n) >= 2)); continue; }
     const busy = new Set();
     for (let slot = 0; slot < PER_WEEK; slot++) for (const [a, b] of slotPairs[`${week}|${slot}`] || []) { busy.add(a); busy.add(b); }
     // Teams with no conference matches this week play two non-conference

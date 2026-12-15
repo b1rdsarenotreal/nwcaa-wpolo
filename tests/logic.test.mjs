@@ -110,6 +110,30 @@ check('games: four quarters, two full 3-minute overtimes, then a shootout; never
   assert.ok(Math.abs(est - simd) < 0.07, `win chance ${est.toFixed(2)} vs simulated ${simd.toFixed(2)}`);
 });
 
+check('three-team tournament weekends before conference play', () => {
+  const L = newLeague(), s = currentSeason(L), g = reg(s);
+  const ev = {};
+  for (const x of g.filter(x => x.tourney)) (ev[x.tourney] ||= []).push(x);
+  const weeks = [...new Set(Object.values(ev).map(gs => gs[0].week))];
+  assert.equal(weeks.length, 2);
+  const firstConf = Math.min(...g.filter(x => x.confGame).map(x => x.week));
+  for (const w of weeks) {
+    assert.ok(w < firstConf, 'before conference play');
+    const inEv = new Set(Object.values(ev).filter(gs => gs[0].week === w).flatMap(gs => gs.flatMap(x => [x.home, x.away])));
+    assert.ok(inEv.size >= Object.keys(s.teams).length - 3, `week ${w}: nearly every team in an event`);
+    const day = new Set();
+    for (const x of g.filter(x => x.week === w)) for (const t of [x.home, x.away]) { assert.ok(!day.has(t + x.day), `${t} twice on ${x.day}`); day.add(t + x.day); }
+  }
+  for (const gs of Object.values(ev)) {
+    const pod = [...new Set(gs.flatMap(x => [x.home, x.away]))];
+    assert.equal(pod.length, 3); assert.equal(gs.length, 3);
+    assert.equal(new Set(pod.map(t => s.teams[t].conference)).size, 3, 'no conference rivals');
+    assert.deepEqual(gs.map(x => x.day).sort(), ['Fri', 'Sat', 'Sun']);
+  }
+  s.settings.tourneyWeekends = 0; rebuildSchedule(s, null);
+  assert.ok(!reg(s).some(x => x.tourney), 'the setting turns them off');
+});
+
 check('a shootout win is a win; hand-entered scores get shots and exclusions', () => {
   const g = { type: 'regular', home: 'A', away: 'B', homeR: 2, awayR: 2, pk: { home: 2, away: 3 }, final: true, homeLine: [1, 1, 0, 0, 0], awayLine: [0, 2, 0, 0, 0] };
   assert.equal(winnerOf(g), 'B');
@@ -124,7 +148,7 @@ check('a shootout win is a win; hand-entered scores get shots and exclusions', (
 check('schedule: two matches a week, Friday and Sunday; a single round robin in conference', () => {
   const L = newLeague(), s = currentSeason(L), g = reg(s);
   assert.equal(s.regWeeks, DEFAULT_REG_WEEKS);
-  assert.ok(g.every(x => ['Fri', 'Sun'].includes(x.day)));
+  assert.ok(g.every(x => x.tourney || ['Fri', 'Sun'].includes(x.day)), 'Friday and Sunday (tournaments Friday to Sunday)');
   const day = new Set();
   for (const x of g) for (const t of [x.home, x.away]) { const k = `${t}|${x.week}|${x.day}`; assert.ok(!day.has(k), k); day.add(k); }
   const totals = Object.values(count(g));
