@@ -1,18 +1,18 @@
 // League (dynasty) lifecycle: creating the league, saving results,
 // simulating, adding teams and conferences, and rolling into new seasons.
 
-import { DEFAULT_LOGOS, AAU_LOGO_SET } from './logo-import.js?v=20261220164504';
-import { START_YEAR, CONFERENCES, CONF_LOGO_LINKS, COACHES, SIDES, sideOf, conferencesFor, seedTeams, makeTeam, fillSite } from './data.js?v=20261220164504';
-import { foundingChanges, foundingStamp, playsHere } from './founding.js?v=20261220164504';
-import { generateSchedule, blankGame, DAY_ORDER, DEFAULT_REG_WEEKS, DEFAULT_TOURNEY_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, PER_WEEK, confWeeksFor, confWeeksMax, confRounds, confSeriesCounts, confTarget } from './schedule.js?v=20261220164504';
-import { simulateGame, estimateHitsErrors, OVR_WEIGHTS } from './sim.js?v=20261220164504';
-import { generatePoll, releaseDuePolls } from './polls.js?v=20261220164504';
-import { replayRatings, ensureBase } from './ratings.js?v=20261220164504';
-import { progress, lockField, postWeeks, allEvents, regWeeksOf, fieldSize, DEFAULT_NCAA, OLD_DEFAULT_NCAA, pickConfHosts, postseasonFinish, citySiteNames, wsTeams } from './postseason.js?v=20261220164504';
-import { isFinal, records, INDEPENDENT } from './standings.js?v=20261220164504';
-import { rng, normal, clamp, hashStr } from './util.js?v=20261220164504';
-import { renamePartnerTeam } from './partners.js?v=20261220164504';
-import { legacyUnits, recruitingPlan, applyPlan, pipeline, lastYear, unitValue, starsFromRank } from './recruiting.js?v=20261220164504';
+import { DEFAULT_LOGOS, AAU_LOGO_SET } from './logo-import.js?v=20261220170934';
+import { START_YEAR, CONFERENCES, CONF_LOGO_LINKS, COACHES, SIDES, sideOf, conferencesFor, seedTeams, makeTeam, fillSite } from './data.js?v=20261220170934';
+import { foundingChanges, foundingStamp, playsHere } from './founding.js?v=20261220170934';
+import { generateSchedule, blankGame, DAY_ORDER, DEFAULT_REG_WEEKS, DEFAULT_TOURNEY_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, PER_WEEK, confWeeksFor, confWeeksMax, confRounds, confSeriesCounts, confTarget } from './schedule.js?v=20261220170934';
+import { simulateGame, estimateHitsErrors, OVR_WEIGHTS } from './sim.js?v=20261220170934';
+import { generatePoll, releaseDuePolls } from './polls.js?v=20261220170934';
+import { replayRatings, ensureBase } from './ratings.js?v=20261220170934';
+import { progress, lockField, postWeeks, allEvents, regWeeksOf, fieldSize, DEFAULT_NCAA, OLD_DEFAULT_NCAA, pickConfHosts, postseasonFinish, citySiteNames, wsTeams } from './postseason.js?v=20261220170934';
+import { isFinal, records, INDEPENDENT } from './standings.js?v=20261220170934';
+import { rng, normal, clamp, hashStr } from './util.js?v=20261220170934';
+import { renamePartnerTeam } from './partners.js?v=20261220170934';
+import { legacyUnits, recruitingPlan, applyPlan, pipeline, lastYear, unitValue, starsFromRank } from './recruiting.js?v=20261220170934';
 
 export const SCHEMA_VERSION = 4;
 
@@ -821,6 +821,18 @@ export function migrateLeague(league) {
     const se = league.seasons?.[league.currentYear];
     if (se && se.settings?.tourneyWeekends == null && !league.draft && !se.games.some(g => g.type === 'regular' && isFinal(g))) rebuildSchedule(se, league.seasons[se.year - 1] || null);
     league.tourneyVersion = 1; league.migrated = true;
+  }
+  // Everyone twice in conference, up to 16 matches (the owner's rule, Dec.
+  // 20, 2026): seasons on the old 10 take 16 (a season already under way
+  // keeps its schedule; the next one follows the new setting), and a season
+  // with no match played gets a new schedule.
+  if ((league.confVersion || 0) < 1) {
+    const se = league.seasons?.[league.currentYear];
+    if (se?.settings && (se.settings.confMatches ?? 10) === 10) {
+      se.settings.confMatches = 16;
+      if (!league.draft && !se.games.some(g => g.type === 'regular' && isFinal(g))) rebuildSchedule(se, league.seasons[se.year - 1] || null);
+    }
+    league.confVersion = 1; league.migrated = true;
   }
   if ((league.recruitVersion || 0) < 1) { backfillRecruiting(league); league.recruitVersion = 1; league.migrated = true; }
   // The NPI replaces the RPI (the owner's request, Nov. 2026): the current

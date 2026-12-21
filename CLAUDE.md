@@ -78,9 +78,11 @@ aren't ported there, or theirs here, unless the owner asks.
   the hub's `START.janMon`).
 - Ratings are stored as `off`, `pit`, `def` and shown as ATT, MID (counterattack, swimming, the man-up game), DEF (defense and goalkeeping).
   OVR = 0.4/0.3/0.3.
-- Schedule: two matches a week, Friday and Sunday; conference play is a single
-  round robin, or a double round robin (home and away) for a conference of
-  6 or fewer (`confTarget`, `DOUBLE_ROUND_ROBIN_MAX`); non-conference matches pair nearby teams of similar level (few marquee games each: top-third pairings get costlier per one a team has, `MARQUEE` in `js/schedule.js`);
+- Schedule: two matches a week, Friday and Sunday; conference play is a
+  double round robin, everyone home and away, in every conference, at most
+  `confMatches` (16) a team (the owner's rule, Dec. 20, 2026; `confTarget`,
+  `DOUBLE_ROUND_ROBIN_MAX` is Infinity; `confVersion` 1 moved saves on 10
+  to 16); non-conference matches pair nearby teams of similar level (few marquee games each: top-third pairings get costlier per one a team has, `MARQUEE` in `js/schedule.js`);
   cap 18.
 - Non-conference dates are shuffled (`shuffleNonConfRounds`, the owner's
   ask, Nov. 2026): the non-conference weekends are drawn one after another,

@@ -1,4 +1,4 @@
-import { CONF_LOGO_LINKS, SITES, COACHES } from './data.js?v=20261220164504';
+import { CONF_LOGO_LINKS, SITES, COACHES } from './data.js?v=20261220170934';
 
 // Every NWCAA founding school (the NWCAA Dynasty hub's js/directory.js, the
 // commissioner's list, Dec. 2026), for the "NWCAA school" pick on the Add

@@ -3,8 +3,8 @@
 //
 // - Two matches a week, Friday and Sunday (conferences can pick other days
 //   on the Standings page).
-// - Conference play is a single round robin: everyone once, home or away
-//   (at most `confMatches`, 11 by default). A conference needs one week per
+// - Conference play is a double round robin: everyone twice, home and away
+//   (at most `confMatches`, 16 by default; the owner's rule, Dec. 2026). A conference needs one week per
 //   two rounds, so a bigger conference starts earlier; everyone finishes on
 //   the last weekend. Every member plays the same number of conference
 //   matches, with an even home/away split (a fail-safe in the schedule
@@ -24,26 +24,26 @@
 // When `prev` (last season) is given, conference opponents who met last year
 // swap home and away.
 
-import { isIndependent } from './standings.js?v=20261220164504';
-import { cityPoint, miles } from './geo.js?v=20261220164504';
-import { rng, shuffle, hashStr } from './util.js?v=20261220164504';
-import { spreadConfHomes } from './homeaway.js?v=20261220164504';
-import { keepPartners, partnerRounds } from './partners.js?v=20261220164504';
+import { isIndependent } from './standings.js?v=20261220170934';
+import { cityPoint, miles } from './geo.js?v=20261220170934';
+import { rng, shuffle, hashStr } from './util.js?v=20261220170934';
+import { spreadConfHomes } from './homeaway.js?v=20261220170934';
+import { keepPartners, partnerRounds } from './partners.js?v=20261220170934';
 
 export const DEFAULT_REG_WEEKS = 10;
 export const DEFAULT_TOURNEY_WEEKS = 0; // kept for older code paths
 export const DEFAULT_TOURNEY_WEEKENDS = 'conf'; // three-team tournament weekends before conference play: a number, or 'conf' for all of them
 export const MAX_CONF_WEEKS = 11;
 export const PER_WEEK = 2; // conference matches a week
-export const DEFAULT_CONF_MATCHES = 10; // most conference matches a team plays
+export const DEFAULT_CONF_MATCHES = 16; // most conference matches a team plays (the owner's rule, Dec. 2026)
 export const DEFAULT_MAX_MATCHES = 18;  // most regular-season matches (about what NCAA teams play)
 
 // A conference this small plays a double round robin: everyone twice, once
-// at home and once away.
-export const DOUBLE_ROUND_ROBIN_MAX = 6;
+// at home and once away. Every conference does (the owner's rule, Dec. 2026).
+export const DOUBLE_ROUND_ROBIN_MAX = Infinity; // every conference (the owner's rule, Dec. 2026: everyone twice, up to `confMatches`)
 // Conference matches each team in an n-team conference plays: everyone twice
-// (home and away) in a conference of 6 or fewer, otherwise everyone once (a
-// single round robin); never more than `max`.
+// (home and away), never more than `max` (16 by default: a conference of 10
+// or more drops some second meetings).
 export const confTarget = (n, max = DEFAULT_CONF_MATCHES) => (n < 2 ? 0 : Math.min(n <= DOUBLE_ROUND_ROBIN_MAX ? 2 * (n - 1) : n - 1, max));
 const TOURNEY_NAMES = ['Classic', 'Invitational', 'Challenge', 'Showcase', 'Kickoff', 'Cup'];
 
