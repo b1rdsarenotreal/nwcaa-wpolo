@@ -64,11 +64,14 @@ aren't ported there, or theirs here, unless the owner asks.
   8 exclusions. Score entry (`openGame` in `js/ui.js`) asks for both
   overtimes and refuses one alone.
 - Three-team tournaments (the owner's ask, Dec. 2026): on
-  `settings.tourneyWeekends` (2 by default, Settings: 0 to 3) of the weeks
-  before conference play, every team plays a round robin, Friday to Sunday,
+  `settings.tourneyWeekends` of the weeks before conference play ('conf', the
+  default since Dec. 20, 2026: every one, the preseason being tournaments
+  as in college water polo; Settings also offers 0 to 3), every team plays
+  a round robin, Friday to Sunday,
   at one school's pool (`invitationals` in `js/schedule.js` with
   `tourneySize` 3, never with a conference rival; a team that can't be
-  placed plays two matches outside them). `shuffleNonConfRounds` leaves
+  placed plays two matches outside them; teams then trade events to cut
+  travel and repeat opponents). `shuffleNonConfRounds` leaves
   those weeks alone.
 - Dates: a spring sport. Week 1 is the week of the last Monday in January
   of the year after the season's year (`gameDate` in `js/views-league.js`;

@@ -110,13 +110,17 @@ check('games: four quarters, two full 3-minute overtimes, then a shootout; never
   assert.ok(Math.abs(est - simd) < 0.07, `win chance ${est.toFixed(2)} vs simulated ${simd.toFixed(2)}`);
 });
 
-check('three-team tournament weekends before conference play', () => {
+check('three-team tournament weekends: the whole preseason', () => {
   const L = newLeague(), s = currentSeason(L), g = reg(s);
   const ev = {};
   for (const x of g.filter(x => x.tourney)) (ev[x.tourney] ||= []).push(x);
   const weeks = [...new Set(Object.values(ev).map(gs => gs[0].week))];
-  assert.equal(weeks.length, 2);
   const firstConf = Math.min(...g.filter(x => x.confGame).map(x => x.week));
+  // Every weekend before conference play (the owner's ask, Dec. 20, 2026).
+  assert.equal(weeks.length, firstConf - 1, 'every preseason weekend is a tournament weekend');
+  const seen = new Map();
+  for (const gs of Object.values(ev)) for (const x of gs) { const k = [x.home, x.away].sort().join('|'); seen.set(k, (seen.get(k) || 0) + 1); }
+  assert.ok([...seen.values()].every(v => v === 1), 'no repeat opponents across the tournaments');
   for (const w of weeks) {
     assert.ok(w < firstConf, 'before conference play');
     const inEv = new Set(Object.values(ev).filter(gs => gs[0].week === w).flatMap(gs => gs.flatMap(x => [x.home, x.away])));
@@ -130,6 +134,8 @@ check('three-team tournament weekends before conference play', () => {
     assert.equal(new Set(pod.map(t => s.teams[t].conference)).size, 3, 'no conference rivals');
     assert.deepEqual(gs.map(x => x.day).sort(), ['Fri', 'Sat', 'Sun']);
   }
+  s.settings.tourneyWeekends = 2; rebuildSchedule(s, null);
+  assert.equal(new Set(reg(s).filter(x => x.tourney).map(x => x.week)).size, 2, 'or a set number of weekends');
   s.settings.tourneyWeekends = 0; rebuildSchedule(s, null);
   assert.ok(!reg(s).some(x => x.tourney), 'the setting turns them off');
 });

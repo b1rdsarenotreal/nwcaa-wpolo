@@ -24,15 +24,15 @@
 // When `prev` (last season) is given, conference opponents who met last year
 // swap home and away.
 
-import { isIndependent } from './standings.js?v=20261214234814';
-import { cityPoint, miles } from './geo.js?v=20261214234814';
-import { rng, shuffle, hashStr } from './util.js?v=20261214234814';
-import { spreadConfHomes } from './homeaway.js?v=20261214234814';
-import { keepPartners, partnerRounds } from './partners.js?v=20261214234814';
+import { isIndependent } from './standings.js?v=20261220164504';
+import { cityPoint, miles } from './geo.js?v=20261220164504';
+import { rng, shuffle, hashStr } from './util.js?v=20261220164504';
+import { spreadConfHomes } from './homeaway.js?v=20261220164504';
+import { keepPartners, partnerRounds } from './partners.js?v=20261220164504';
 
 export const DEFAULT_REG_WEEKS = 10;
 export const DEFAULT_TOURNEY_WEEKS = 0; // kept for older code paths
-export const DEFAULT_TOURNEY_WEEKENDS = 2; // three-team tournament weekends before conference play
+export const DEFAULT_TOURNEY_WEEKENDS = 'conf'; // three-team tournament weekends before conference play: a number, or 'conf' for all of them
 export const MAX_CONF_WEEKS = 11;
 export const PER_WEEK = 2; // conference matches a week
 export const DEFAULT_CONF_MATCHES = 10; // most conference matches a team plays
@@ -434,6 +434,27 @@ function drawSchedule(season, seed, prev) {
       }
       if (!done) leftovers.push(t);
     }
+    // Trade teams between events while it cuts travel and repeat
+    // opponents (a pair that already met this season counts 2,500 miles),
+    // never putting conference rivals together: with every preseason
+    // weekend a tournament, the first-come placement above would repeat
+    // opponents (the owner's ask, Dec. 2026).
+    const evCost = ev => {
+      let c = 0;
+      for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length; j++) {
+        if (rival(teams, ev[i], ev[j])) return Infinity;
+        c += dist(ev[i], ev[j]) + (met.has(key(ev[i], ev[j])) ? 2500 : 0);
+      }
+      return c;
+    };
+    if (threes && events.length > 1) for (let it = 0; it < 3000; it++) {
+      const i = Math.floor(r() * events.length), j = Math.floor(r() * events.length);
+      if (i === j || !events[i].length || !events[j].length) continue;
+      const a = Math.floor(r() * events[i].length), b = Math.floor(r() * events[j].length);
+      const ei = events[i].slice(), ej = events[j].slice();
+      [ei[a], ej[b]] = [ej[b], ei[a]];
+      if (evCost(ei) + evCost(ej) < evCost(events[i]) + evCost(events[j])) { events[i] = ei; events[j] = ej; }
+    }
     const byeDay = { Thu: [], Fri: [], Sat: [], Sun: [] };
     for (const ev of events) {
       if (ev.length < 3) { leftovers.push(...ev); continue; }
@@ -515,14 +536,16 @@ function drawSchedule(season, seed, prev) {
     return games;
   }
 
-  // Tournament weekends (the owner's ask, Dec. 2026): `tourneyWeekends` (2
-  // by default) of the weeks before any conference play, spread out: every
+  // Tournament weekends (the owner's ask, Dec. 2026): `tourneyWeekends` of
+  // the weeks before any conference play, spread out ('conf', the default
+  // since the owner's ask of Dec. 20, 2026: all of them, the preseason being
+  // tournaments, as in college water polo): every
   // team plays in a three-team round robin, Friday to Sunday, at one
   // school's pool, never with a conference rival.
   const TWK = season.settings?.tourneyWeekends ?? DEFAULT_TOURNEY_WEEKENDS;
   const confStartAll = Math.min(REG + 1, ...Object.keys(slotPairs).map(k => +k.split('|')[0]));
   const openW = Array.from({ length: Math.max(0, confStartAll - 1) }, (_, i) => i + 1);
-  const tWeeks = new Set(openW.length <= TWK ? openW : Array.from({ length: TWK }, (_, k) => openW[Math.round((k * (openW.length - 1)) / Math.max(1, TWK - 1))]));
+  const tWeeks = new Set(TWK === 'conf' || openW.length <= TWK ? openW : Array.from({ length: TWK }, (_, k) => openW[Math.round((k * (openW.length - 1)) / Math.max(1, TWK - 1))]));
   for (let week = 1; week <= REG; week++) {
     if (tWeeks.has(week)) { invitationals(week, names.filter(n => room(n) >= 2)); continue; }
     const busy = new Set();
